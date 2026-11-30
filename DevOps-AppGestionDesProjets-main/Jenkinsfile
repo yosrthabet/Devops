@@ -43,6 +43,31 @@ pipeline {
                 }
             }
         }
+
+        stage('Build image Docker') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    dir('DevOps-AppGestionDesProjets-main/backend') {
+                        sh 'docker build -t $DH_USER/backend:${BUILD_NUMBER} -t $DH_USER/backend:latest .'
+                    }
+                }
+            }
+        }
+
+        stage('Push DockerHub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'DH_USER', passwordVariable: 'DH_PASS')]) {
+                    sh 'echo $DH_PASS | docker login -u $DH_USER --password-stdin'
+                    sh 'docker push $DH_USER/backend:${BUILD_NUMBER}'
+                    sh 'docker push $DH_USER/backend:latest'
+                }
+            }
+            post {
+                always {
+                    sh 'docker logout || true'
+                }
+            }
+        }
     }
 
     post {
