@@ -31,6 +31,24 @@ pipeline {
             }
         }
 
+        stage('SonarQube') {
+            steps {
+                dir('DevOps-AppGestionDesProjets-main/backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=backend'
+                    }
+                }
+            }
+        }
+
+        stage('Quality Gate') {
+            steps {
+                timeout(time: 5, unit: 'MINUTES') {
+                    waitForQualityGate abortPipeline: true
+                }
+            }
+        }
+
         stage('Création du livrable') {
             steps {
                 dir('DevOps-AppGestionDesProjets-main/backend') {
